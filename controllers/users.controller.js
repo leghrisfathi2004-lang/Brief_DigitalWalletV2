@@ -1,8 +1,10 @@
 const fs = require("fs");
 const path = "./database/database.json";
+const {successRes, errourRes} = require('../middleware/responde.js');
 
 const getAllUsers = (req, res) => {
-    res.status(200).json(getdb().users);
+    if(!getdb().users) return errourRes(res, 400, "get all users");
+        successRes(res, 200, "get all wallet", getdb().users)
 }
 
 const getUser = (req, res) =>{
@@ -10,10 +12,8 @@ const getUser = (req, res) =>{
     let id = Number(req.params.id);
     let user = db.users.find(u => u.id === id);
     if(!user) 
-        return res.status(404).json({message: "user not found to get"})
-
-    
-    res.status(200).json(user);
+        return errourRes(res, 400, "get user");
+    successRes(res, 200, "get wallet", wallet);
 }
 
 const deleteUser = (req, res) =>{
@@ -21,7 +21,7 @@ const deleteUser = (req, res) =>{
     let id = Number(req.params.id);
     let user = db.users.find(u => u.id === id);
     if(!user) 
-        return res.status(404).json({message: "user not found to delete"})
+        return errourRes(res, 400, "delete user");
 
     //delete it and them wallets
     let newdb = {
@@ -29,12 +29,12 @@ const deleteUser = (req, res) =>{
         wallets: db.wallets.filter(w => w.userId !== id)
     }
     fs.writeFileSync(path, JSON.stringify(newdb, null, 2));
-    res.status(200).json({message: 'user deleted successfully'});
+    successRes(res, 200, "delete user");
 }
 
 const AddUser = (req, res) =>{
     if(!req.body.name)
-        return res.status(400).json({message: 'name is required to add new user!'})
+        return errourRes(res, 400, "add user");
 
     
     let user = {
@@ -48,7 +48,7 @@ const AddUser = (req, res) =>{
 
     //save db part
     fs.writeFileSync(path, JSON.stringify(db, null, 2));
-    res.status(201).json({message: 'user with wallet created successfully'})
+    successRes(res, 200, "add user", user);
 }
 
 
@@ -64,4 +64,4 @@ function getId() {
     return db.users[db.users.length - 1].id + 1;
 }
 
-module.exports = {AddUser, deleteUser, getUser, getAllUsers};
+module.exports = {AddUser, deleteUser, getUser, getAllUsers }

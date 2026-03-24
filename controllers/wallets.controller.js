@@ -1,18 +1,18 @@
 const fs = require("fs");
 const path = "./database/database.json";
+const {successRes, errourRes} = require('../middleware/responde.js');
 
 const getAllWallets= (req, res) => {
-    res.status(200).json(getdb().wallets);
+    if(!getdb().wallets) return errourRes(res, 400, "get all wallets");
+    successRes(res, 200, "get all wallet", getdb().wallets)
 }
 const getWallet = (req, res) =>{
     const db = getdb();
     let id = Number(req.params.id);
     let wallet = db.wallets.find(u => u.id === id);
     if(!wallet) 
-        return res.status(404).json({message: "wallet not found to get"})
-
-    
-    res.status(200).json(wallet);
+        return errourRes(res, 400, "get wallet");
+    successRes(res, 200, "get wallet", wallet);
 }
 
 const deleteWallet = (req, res) =>{
@@ -20,14 +20,14 @@ const deleteWallet = (req, res) =>{
     let id = Number(req.params.id);
     let el = db.wallets.find(u => u.id === id);
     if(!el) 
-        return res.status(404).json({message: "wallet not found to delete"})
+        return errourRes(res, 400, "delete wallet");
 
     //delete it and them wallets
     let newdb = {
         wallets: db.wallets.filter(w => w.id !== id)
     }
     fs.writeFileSync(path, JSON.stringify(newdb, null, 2));
-    res.status(200).json({message: 'wallet deleted successfully'});
+    successRes(res, 200, "delete wallet");
 }
 
 const addWallet = (req, res) =>{
@@ -36,7 +36,7 @@ const addWallet = (req, res) =>{
     let db = getdb();
     let user = db.users.find(u => u.id === userId);
     if(!user){
-        return res.status(400).json({message: 'correct user id is required to add new wallet!'})
+        return errourRes(res, 400, "add wallet");
     }
 
     let w = {
@@ -50,7 +50,7 @@ const addWallet = (req, res) =>{
     
     // Save database
     fs.writeFileSync(path, JSON.stringify(db, null, 2));
-    res.status(200).json({message:`wallet add successfully to user : ${user.name}`});
+    successRes(res, 200, "add wallet", w);
 }
 
 const withdraw = (req, res) =>{
@@ -59,12 +59,12 @@ const withdraw = (req, res) =>{
     let db = getdb();
     let i = db.wallets.findIndex(w => w.id ===walletId && w.sold >= amount)
     if(i == -1 || amount < 0)
-        return res.status(400).json({ message: "Wallet not found or dosnt have the amount required"});
+        return errourRes(res, 400, "withdraw");
     let wallet = db.wallets[i];
     db = saveOp(wallet, amount, "withdraw");
     db.wallets[i].sold -= amount;
     fs.writeFileSync(path, JSON.stringify(db, null, 2));
-    res.status(200).json({message: "sold withdrawn successfully" });
+    successRes(res, 200, "withdraw");
 }
 
 const deposite = (req, res) =>{
@@ -73,13 +73,13 @@ const deposite = (req, res) =>{
     let db = getdb();
     let i = db.wallets.findIndex(w => w.id === walletId)
     if(i == -1 || !amount || amount <= 0)
-        return res.status(400).json({ message: "Wallet not found for deposite"});
+        return errourRes(res, 400, "deposite")
     let wallet =db.wallets[i];
     db = saveOp(wallet, amount, "deposite");
     db.wallets[i].sold += amount;
     
     fs.writeFileSync(path, JSON.stringify(db, null, 2));
-    res.status(200).json({ message: "sold deposited successfully" });
+    successRes(res, 200, "deposite");
 }
 
 
@@ -100,6 +100,5 @@ const saveOp = (wallet, amount, op) => {
     db.history.push(hst);
     return db;
 }
-
 
 module.exports = {addWallet, deleteWallet, getAllWallets, getWallet, withdraw, deposite};
