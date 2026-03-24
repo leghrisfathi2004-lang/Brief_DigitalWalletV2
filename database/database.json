@@ -1,0 +1,41 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "new test"
+    }
+  ],
+  "wallets": [
+    {
+      "id": 1774038801057,
+      "userName": "mouad",
+      "userId": 2,
+      "sold": 0
+    },
+    {
+      "id": 1774038808610,
+      "userName": "ayoub",
+      "userId": 3,
+      "sold": 1000
+    },
+    {
+      "id": 1774213987904,
+      "userName": "new test",
+      "userId": 1,
+      "sold": 0
+    },
+    {
+      "id": 1774214516175,
+      "userName": "new test",
+      "userId": 1,
+      "sold": 0
+    },
+    {
+      "id": 1774214544983,
+      "userName": "new test",
+      "userId": 1,
+      "sold": 330
+    }
+  ],
+  "history": []
+}
